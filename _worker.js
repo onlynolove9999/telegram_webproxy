@@ -112,13 +112,89 @@ if(!init&&aNonce&&android&&typeof android.postMessage==='function'){ const aPort
 </script>`.replaceAll('__NONCE__', nonce).replace('__ORIGIN__', JSON.stringify(`https://${host}`))
     .replace('__BOOTSTRAP__', JSON.stringify(String(boot)));
   const csp = [ "default-src 'none'", "base-uri 'none'", "child-src 'none'", `connect-src 'self' wss://${host}`, "font-src 'none'", "form-action 'none'", 'frame-ancestors http://127.0.0.1:*', "frame-src 'none'", "img-src 'none'", "manifest-src 'none'", "media-src 'none'", "object-src 'none'", `script-src 'nonce-${nonce}'`, "style-src 'none'", "worker-src 'none'", 'sandbox allow-same-origin allow-scripts', ].join('; '); return { body, csp }; }
+const HOME_HTML = `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>生活小妙招 - 每天学一招，日子更轻松</title>
+<meta name="description" content="每天分享实用的生活小妙招：健康日常、厨房妙招、居家清洁、省钱窍门。">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#f4f7f2;color:#26332a}
+header{background:linear-gradient(135deg,#3d9970,#2e7d5b);color:#fff;padding:44px 20px 34px;text-align:center}
+header h1{margin:0 0 8px;font-size:34px;letter-spacing:2px}
+header p{margin:0;opacity:.9;font-size:15px}
+.search{max-width:560px;margin:22px auto 0}
+.search input{width:100%;padding:12px 16px;border:0;border-radius:999px;font-size:15px;outline:none;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+main{max-width:1080px;margin:0 auto;padding:26px 16px 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.card{background:#fff;border-radius:14px;padding:18px 20px;box-shadow:0 2px 10px rgba(38,51,42,.07)}
+.card h3{margin:8px 0 8px;font-size:17px}
+.card p{margin:0;font-size:14px;line-height:1.75;color:#4a5a4f}
+.tag{display:inline-block;background:#e3f2e8;color:#2e7d5b;font-size:12px;padding:3px 10px;border-radius:999px}
+.empty{display:none;text-align:center;color:#7a8a7f;padding:40px 0}
+footer{text-align:center;color:#8a9a8f;font-size:13px;padding:26px 16px 36px}
+</style>
+</head>
+<body>
+<header>
+<h1>生活小妙招</h1>
+<p>每天学一招，日子更轻松 · <span id="today"></span></p>
+<div class="search"><input id="q" type="search" placeholder="搜一搜：比如 冰箱、鸡蛋、睡不着"></div>
+</header>
+<main>
+<div class="grid" id="grid">
+<article class="card"><span class="tag">健康日常</span><h3>晚上睡不着觉该怎么办</h3><p>睡前一小时放下手机，把灯光调暗，喝一杯温水。躺下后慢慢深呼吸，吸气四秒、呼气六秒，身体会一点点放松下来。白天多晒太阳，下午四点后少喝浓茶，连续几天按时睡，入睡会越来越快。</p></article>
+<article class="card"><span class="tag">健康日常</span><h3>眼睛干涩疲劳了怎么办</h3><p>看屏幕每四十分钟就闭眼休息五分钟，或者远眺窗外二十秒。眼睛干的时候多眨眼，泪液重新分布后会舒服很多。晚上用温毛巾敷眼十分钟，敷完别马上看手机。</p></article>
+<article class="card"><span class="tag">健康日常</span><h3>手指长倒刺别乱撕</h3><p>倒刺千万别用手撕，容易出血发炎。先用温水泡手五分钟软化，再用干净的指甲剪齐根剪掉，涂一点护手霜。平时洗完手马上擦护手霜，倒刺会长得少很多。</p></article>
+<article class="card"><span class="tag">厨房妙招</span><h3>判断鸡蛋是否煮熟了</h3><p>鸡蛋冷水下锅，水开后小火煮八到十分钟就是全熟。煮好后放进冷水里泡一分钟，蛋壳更好剥。拿不准的时候把鸡蛋放在桌上转一转，转得稳的是熟的，晃晃悠悠的是生的。</p></article>
+<article class="card"><span class="tag">厨房妙招</span><h3>切洋葱不流眼泪的办法</h3><p>切之前把洋葱放冰箱冷藏半小时，或者切的时候旁边放一碗水。刀沾点水再切，刺激眼睛的气味会少很多。切好的洋葱用保鲜膜包严实放冰箱，味道不会串到别的菜上。</p></article>
+<article class="card"><span class="tag">厨房妙招</span><h3>米饭煮多了怎么保存</h3><p>剩饭趁热分装成一顿的量，摊平放凉后进冰箱冷冻。吃的时候微波炉高火热三分钟，口感和刚煮的差不多。冷冻的米饭炒饭最香，粒粒分明不粘锅。</p></article>
+<article class="card"><span class="tag">居家清洁</span><h3>水龙头水垢怎么去掉</h3><p>把白醋倒在抹布上，包住水龙头静置半小时，水垢自己就软了，再用旧牙刷轻轻一刷就干净。花洒堵了也可以拆下来泡在白醋水里，泡完冲一冲，出水立刻变大。</p></article>
+<article class="card"><span class="tag">居家清洁</span><h3>冰箱异味怎么消除</h3><p>放一小碗小苏打或者几片柠檬在冰箱角落，异味两三天就没了。剩菜一定要密封再放，汤汁洒了马上擦。每月清理一次过期食品，冰箱就不会有怪味。</p></article>
+<article class="card"><span class="tag">居家清洁</span><h3>玻璃擦不干净怎么办</h3><p>先用湿布擦掉浮灰，再用报纸或者鱼鳞布干擦，不留水痕。顽固的油点用白醋水喷一喷，等一分钟再擦。阴天擦玻璃效果最好，太阳直射时擦容易留印子。</p></article>
+<article class="card"><span class="tag">健康日常</span><h3>跑步后小腿酸痛怎么办</h3><p>跑完别马上坐下，先慢走五分钟，再拉伸小腿：脚尖踩台阶边缘，脚跟往下压保持三十秒，左右各做三次。晚上热水泡脚十五分钟，第二天酸痛会轻很多。</p></article>
+<article class="card"><span class="tag">健康日常</span><h3>午后犯困怎么提神</h3><p>先站起来活动三分钟，做十个深蹲或者伸个懒腰，血液循环起来就不困了。也可以用冷水洗把脸，再喝一杯温水。午睡别超过三十分钟，睡太久醒来更晕。</p></article>
+<article class="card"><span class="tag">厨房妙招</span><h3>土豆发芽了还能吃吗</h3><p>发芽的土豆会产生龙葵素，芽眼周围毒性最强，最好直接扔掉。土豆要放在阴凉避光的地方，和苹果放一起能延缓发芽。已经变绿的土豆也不要吃，味道发苦就是警告。</p></article>
+<article class="card"><span class="tag">厨房妙招</span><h3>炒青菜保持翠绿的诀窍</h3><p>锅要烧热再下油，青菜下锅后大火快炒，别盖锅盖。盐最后放，放早了菜容易出水发黄。出锅前淋一点明油，颜色亮、口感也滑。</p></article>
+<article class="card"><span class="tag">居家清洁</span><h3>下水道有点堵怎么办</h3><p>先倒一壶热水冲一冲，油污软化后很多堵塞自己就通了。还不行就用小苏打加白醋，倒进去等十五分钟再用热水冲。平时洗碗池加个滤网，头发和菜渣别往下水道里冲。</p></article>
+<article class="card"><span class="tag">省钱窍门</span><h3>空调开多少度最省电</h3><p>夏天开二十六度最划算，每调低一度多耗电百分之六左右。配合电扇一起吹，体感温度能再降两度。滤网每月洗一次，制冷快了自然就省电。</p></article>
+<article class="card"><span class="tag">省钱窍门</span><h3>热水器一直开着费电吗</h3><p>家里人多、用水频繁的，一直开着保温反而省电。人少或者白天没人，定时加热更划算。温度设在五十五度左右够用又不结水垢，太高了既费电又伤内胆。</p></article>
+<article class="card"><span class="tag">健康日常</span><h3>冬天嘴唇干裂起皮</h3><p>别撕死皮，先用温水敷唇三分钟软化，再涂一层厚厚的润唇膏，睡前涂凡士林效果更好。白天多喝水，别总舔嘴唇，越舔越干。出门戴口罩，冷风吹不着，嘴唇就不容易裂。</p></article>
+<article class="card"><span class="tag">健康日常</span><h3>坐车晕车想吐怎么办</h3><p>上车前别吃太饱，也别空腹，七分饱最好。坐前排靠窗的位置，眼睛看远处，别看手机。觉得恶心就开窗透气，深呼吸几次，或者闻一下风油精，能缓解不少。</p></article>
+<article class="card"><span class="tag">厨房妙招</span><h3>肉解冻别用热水泡</h3><p>热水泡肉表面熟了里面还冻着，口感全毁。提前一晚放冷藏室慢慢解冻最稳妥，着急就连包装泡在冷水里，半小时换一次水。解冻过的肉别再冻回去，当天吃完。</p></article>
+<article class="card"><span class="tag">居家清洁</span><h3>白鞋发黄怎么洗回来</h3><p>用牙膏加小苏打调成糊，刷在发黄的地方，静置十分钟再冲掉。洗完用纸巾把鞋面包起来阴干，别暴晒，晒了黄得更厉害。平时穿完擦一擦，比攒着大洗省事。</p></article>
+<article class="card"><span class="tag">省钱窍门</span><h3>手机充电怎样更护电池</h3><p>别等到自动关机才充，电量到二十左右就可以充了。充到八九十就拔，不必非要充满。充电时别玩大型游戏，发热最伤电池，手机壳太厚的话充的时候摘下来。</p></article>
+<article class="card"><span class="tag">健康日常</span><h3>手脚出汗特别多怎么办</h3><p>每天用温水加一勺明矾泡手脚十五分钟，泡完擦干。鞋子选透气的，袜子选纯棉的每天换。紧张时深呼吸几次，出汗会少一点，夏天随身带包纸巾擦汗。</p></article>
+<article class="card"><span class="tag">厨房妙招</span><h3>大蒜剥皮快的方法</h3><p>整头大蒜放在案板上，用刀面用力压一下，蒜瓣散开皮就松了。或者把蒜瓣放进密封罐里使劲摇三十秒，皮自己就脱下来了。剥好的蒜放冰箱冷藏，能放一周。</p></article>
+<article class="card"><span class="tag">居家清洁</span><h3>衣柜防潮防虫小办法</h3><p>换季衣服洗净晒干再收，潮气带进去最容易发霉。柜子角落放几包干燥剂或者一块香皂，又防潮又好闻。樟脑丸别和贴身衣物放一起，味道散不掉还刺激皮肤。</p></article>
+</div>
+<p class="empty" id="empty">没找到相关妙招，换个词试试。</p>
+</main>
+<footer>生活小妙招 · 健康日常 / 厨房妙招 / 居家清洁 / 省钱窍门</footer>
+<script>
+var d=new Date();
+document.getElementById('today').textContent=d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日';
+var q=document.getElementById('q'),cards=document.querySelectorAll('.card'),empty=document.getElementById('empty');
+q.addEventListener('input',function(){
+  var v=q.value.trim(),shown=0;
+  cards.forEach(function(c){
+    var hit=!v||c.textContent.indexOf(v)>=0;
+    c.style.display=hit?'':'none';
+    if(hit)shown++;
+  });
+  empty.style.display=shown?'none':'block';
+});
+</script>
+</body>
+</html>`;
 const route = async (req, env) => {
   const url = new URL(req.url), { pathname: path, origin } = url, { method, headers } = req; let cfg;
   try { cfg = mkCfg(env); } catch { return ['/', '/health', '/api/v1/session', '/api/v1/ws'].includes(path) ? reply(null, 500) : reply(); }
-  if (path === '/' && (method === 'GET' || method === 'HEAD')) { let host = null; if (method === 'GET') { try { host = await bridge(url, cfg.secret); } catch {} } if (host) { const boot = await mkBoot(cfg.boot); const page = mkPage(host, boot); return new Response(page.body, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': page.csp, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer', 'X-Content-Type-Options': 'nosniff', 'Permissions-Policy': [ 'accelerometer=()', 'autoplay=()', 'camera=()', 'clipboard-read=()', 'clipboard-write=()', 'display-capture=()', 'encrypted-media=()', 'fullscreen=()', 'geolocation=()', 'gyroscope=()', 'hid=()', 'idle-detection=()', 'magnetometer=()', 'microphone=()', 'midi=()', 'payment=()', 'picture-in-picture=()', 'publickey-credentials-create=()', 'publickey-credentials-get=()', 'screen-wake-lock=()', 'serial=()', 'usb=()', 'web-share=()', 'xr-spatial-tracking=()', ].join(', '), }, }); } return new Response(method === 'HEAD' ? null : '<!doctype html><meta charset="utf-8"><title>Connection</title>', { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' }, }); }
+  if (path === '/' && (method === 'GET' || method === 'HEAD')) { let host = null; if (method === 'GET') { try { host = await bridge(url, cfg.secret); } catch {} } if (host) { const boot = await mkBoot(cfg.boot); const page = mkPage(host, boot); return new Response(page.body, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': page.csp, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer', 'X-Content-Type-Options': 'nosniff', 'Permissions-Policy': [ 'accelerometer=()', 'autoplay=()', 'camera=()', 'clipboard-read=()', 'clipboard-write=()', 'display-capture=()', 'encrypted-media=()', 'fullscreen=()', 'geolocation=()', 'gyroscope=()', 'hid=()', 'idle-detection=()', 'magnetometer=()', 'microphone=()', 'midi=()', 'payment=()', 'picture-in-picture=()', 'publickey-credentials-create=()', 'publickey-credentials-get=()', 'screen-wake-lock=()', 'serial=()', 'usb=()', 'web-share=()', 'xr-spatial-tracking=()', ].join(', '), }, }); } return new Response(method === 'HEAD' ? null : HOME_HTML, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=3600' }, }); }
   if (path === '/health') { return new Response('{"ok":true}', { headers: { 'content-type': 'application/json; charset=utf-8' }, }); }
   if (path === '/api/v1/session') { const auth = bearer(headers.get('Authorization')); if (method === 'DELETE') { if (!auth || !(await verify(auth, cfg.boot, 'session'))) { return reply(); } let lease = leases.get(auth); if (!lease) leases.set(auth, lease = mkLease(auth)); lease.deleted = true; return reply(null, 204); } if (method !== 'POST' || !auth || !binary(req)) { return reply(); } if (!(await authBoot(auth, cfg.boot))) { return reply(); } try { const body = new Uint8Array(await req.arrayBuffer()); hello(body); const token = await mkSess(cfg.boot); return new Response(enc(0x11, 0), { status: 200, headers: { 'Content-Type': 'application/octet-stream', 'Cache-Control': 'no-store', 'X-Session-Token': token, 'X-Carrier-Mode': 'websocket-lanes', }, }); } catch { return reply(); } }
-  if (path !== '/api/v1/ws' || method !== 'GET' || headers.get('Upgrade')?.toLowerCase() !== 'websocket' || (headers.has('Origin') && headers.get('Origin') !== origin)) { return reply(); }
+  if (path !== '/api/v1/ws') { if ((method === 'GET' || method === 'HEAD') && !path.startsWith('/api/')) return new Response(method === 'HEAD' ? null : HOME_HTML, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } }); return reply(); } if (method !== 'GET' || headers.get('Upgrade')?.toLowerCase() !== 'websocket' || (headers.has('Origin') && headers.get('Origin') !== origin)) { return reply(); }
   const offers = protos(req); const proto = offers.length === 1 ? offers[0] : null;
   const parts = proto?.split('.') ?? [], [kind, token = '', id] = parts, sid = Number(id);
   if (parts.length !== 3 || kind !== 'tproxy-lane-v1' || !/^[1-9][0-9]{0,7}$/.test(id) || sid > 0xffffff || !(await verify(token, cfg.boot, 'session'))) { return reply(); } const now = Date.now();
